@@ -73,7 +73,8 @@ async function openDocWriter(
   root: string,
 ): Promise<{ pane: Locator; panel: FrameLocator; instance: string }> {
   const channel = await channelOf(page.request, CLAUDE);
-  const opened = await page.request.post("/api/apps/open", {
+  // opened, and its agent put with it in its task (Galaxia's openApp: an app opened for an agent is only opened)
+  const opened = await galaxia.openApp(page, {
     data: { app: "docwriter", gatherer: GATHERER, folder: root, channel },
   });
   expect(opened.ok(), await opened.text()).toBe(true);
