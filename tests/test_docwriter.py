@@ -641,5 +641,26 @@ class SyncTeXTest(unittest.TestCase):
             core.synctex(root, {"pdf": "../elsewhere.pdf", "page": 1, "x": 1, "y": 1})
 
 
+class PagePathsTest(unittest.TestCase):
+    """The page's requests of DocWriter's own routes (the backend's api/<route...>) go through dwApi (src/src/galaxia.ts):
+    the kit drops one leading "api/" of a path galaxia.request is given, so a bare 'api/tabs' reaches the backend as
+    'tabs', which no route answers (404 "not found": every agent run and every document tool failed on it)."""
+
+    def test_no_request_names_an_api_route_bare(self):
+        bare = []
+        for path in sorted(glob.glob(os.path.join(APP, "src", "src", "*.ts"))):
+            with open(path, encoding="utf-8") as f:
+                for n, line in enumerate(f, 1):
+                    if re.search(r"""(?:request|ask)\(\s*[`'"]api/""", line):
+                        bare.append(f"{os.path.basename(path)}:{n}: {line.strip()}")
+        self.assertEqual(bare, [])
+
+    def test_dwapi_names_the_route_as_the_backend_has_it(self):
+        with open(os.path.join(APP, "src", "src", "galaxia.ts"), encoding="utf-8") as f:
+            self.assertIn("'api/api/' + route", f.read())
+        # what the kit then asks: one "api/" dropped, /api/<rest> on the app's origin -> the backend's api/<route...>
+        self.assertEqual(re.sub(r"^api/", "", "api/api/tabs"), "api/tabs")
+
+
 if __name__ == "__main__":
     unittest.main()

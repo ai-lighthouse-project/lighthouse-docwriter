@@ -21,7 +21,7 @@ import { isBinaryTabPath } from './server/document-files';
 import { getYDocForTab, whenYDocReadyForTab } from './yjs-doc';
 import { config, meta, tabs, noteTabs } from './state';
 import { current, onActor } from './actor';
-import { galaxia, agent } from './galaxia';
+import { galaxia, agent, dwApi } from './galaxia';
 
 const PROMPT_DIFF_CAP_CHARS = 8_000;
 const QUIET_MS = 20_000;            // a turn whose actor has been idle this long, with nothing new, is over
@@ -29,8 +29,8 @@ const POLL_MS = 1_500;              // the most between two looks at the gathere
 const SILENT_MS = 20_000;           // no word of the message in the gatherer this long: the actor may be held up
 const DOC_TOOLS = /(?:^|__|\.|docwriter_)(edit_doc|read_doc|write_doc|comment_doc|reply_to_comment|list_threads)$/;
 
-/** Its backend's answer to GET `path` (DocWriter's own /api: api/<route>). */
-const ask = (path: string): Promise<any> => galaxia().request(path);
+/** Its backend's answer to GET DocWriter's own route `route` (the backend's api/<route>: dwApi). */
+const ask = (route: string): Promise<any> => galaxia().request(dwApi(route));
 
 async function kvGet(names: string[]): Promise<Record<string, string | null>> {
 	return galaxia().request('kv', undefined, { query: { names: JSON.stringify(names) } });
@@ -252,7 +252,7 @@ type Emit = (event: string, data: Record<string, unknown>) => void;
 
 async function runHooks(emit: Emit, event: string, tool?: string, file?: string): Promise<void> {
 	let hooks: any[] = [];
-	try { hooks = (await ask('api/hooks')).hooks ?? []; } catch { return; }
+	try { hooks = (await ask('hooks')).hooks ?? []; } catch { return; }
 	for (const h of hooks) {
 		if (h.enabled === false || h.event !== event) continue;
 		if (event !== 'Stop' && h.matcher) {
@@ -262,7 +262,7 @@ async function runHooks(emit: Emit, event: string, tool?: string, file?: string)
 		}
 		emit('hook_run', { hookId: h.id, event, command: h.command, status: 'running' });
 		try {
-			const got = await galaxia().request('api/hooks/run', { id: h.id, file });
+			const got = await galaxia().request(dwApi('hooks/run'), { id: h.id, file });
 			emit('hook_run', { ...(got.entry ?? {}), hookId: h.id, event, command: h.command,
 				status: got.entry?.status ?? 'failed', ...(got.entry ? {} : { stderr: got.error ?? 'no result' }) });
 		} catch (e) {
@@ -360,14 +360,14 @@ export async function render(body: any, signal: AbortSignal | null | undefined):
 			};
 			try {
 				if (config.error) throw new Error(config.error);
-				noteTabs(await ask('api/tabs'));
+				noteTabs(await ask('tabs'));
 				const textTabs = tabs.order.filter((t) => !isBinaryTabPath(t));
 				const previewTabs = tabs.order.filter((t) => isBinaryTabPath(t));
 				const active = tabs.active;
 				const infos = await tabInfos(textTabs);
 				let reviewer: Reviewer | null = null;
 				if (body.reviewerId) {
-					const customs = (await ask('api/reviewers').catch(() => ({ reviewers: [] }))).reviewers ?? [];
+					const customs = (await ask('reviewers').catch(() => ({ reviewers: [] }))).reviewers ?? [];
 					reviewer = findReviewer(body.reviewerId, customs);
 				}
 				const userMessage: string = typeof body.userMessage === 'string' ? body.userMessage : '';

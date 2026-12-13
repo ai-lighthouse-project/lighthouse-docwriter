@@ -8,7 +8,7 @@ import { DOC_TOOLS } from '$lib/server/mcp-doc-tools';
 import { getYDocForTab, whenYDocReadyForTab, waitForTabSync, saveTab } from './yjs-doc';
 import { noteTabs } from './state';
 import type { Bus } from './bus';
-import { galaxia } from './galaxia';
+import { galaxia, dwApi } from './galaxia';
 
 (globalThis as any).__docwriterWsServer = {
 	hocuspocus: {
@@ -30,7 +30,7 @@ async function run(name: string, args: Record<string, unknown>) {
 	const tool = (DOC_TOOLS as readonly any[]).find((t) => t.name === name);
 	if (!tool) return { content: [{ type: 'text', text: `No tool ${name}.` }], isError: true };
 	try {
-		noteTabs(await galaxia().request('api/tabs'));
+		noteTabs(await galaxia().request(dwApi('tabs')));
 		return await tool.handler(args);
 	} catch (e) {
 		return { content: [{ type: 'text', text: `${name} failed: ${(e as Error)?.message ?? e}` }], isError: true };

@@ -129,3 +129,8 @@ export function onTheme(l: (theme: string) => void): void {
 export function onMessage(l: (m: any) => void): void {
 	kit!.ui.onMessage(l);
 }
+
+/** The path of DocWriter's own route `route` (the backend's api/<route...>: api/tabs, api/hooks, ...) as galaxia.request
+ * takes it. The kit drops one leading "api/" of a path it is given (the protocol's apiPath), so a bare 'api/tabs'
+ * reaches the backend as 'tabs', which no route answers: 404 "not found". */
+export const dwApi = (route: string): string => 'api/api/' + route.replace(/^\/+/, '');
