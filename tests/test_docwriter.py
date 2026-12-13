@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.parse
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -469,10 +470,28 @@ class AppTest(Hosted):
         i = d.open("docwriter", "g", self.root)
         self.assertTrue(d.in_task(i, "c1"))
         self.ask(d, i, "POST", "api/tabs", {"id": "draft.md"})
-        why = d.guard("g", "c1", os.path.join(self.root, "draft.md"))
+        def guard(channel, path):
+            """What the apps say to agent `channel` about to change `path` with its own edit tools (POST
+            /api/apps/guard), asked with a run token of its own, minted in the test's home, as a run's edit guard
+            sends one: since Galaxia's step 32.3a a call made as an agent with none is refused."""
+            from galaxia.agents.execution.runtime import run_tokens
+            query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
+            token = run_tokens.mint(channel, home=d.home)
+            status, got, _ = d.ask("POST", f"/api/apps/guard?{query}", {"path": path},
+                                   headers={"Authorization": f"Bearer {token}"})
+            self.assertLess(status, 400, got)
+            return got.get("deny")
+
+        query = urllib.parse.urlencode({"gatherer": "g", "channel": "c1"})       # with no token, or another's: refused
+        for headers in (None, {"Authorization": "Bearer not-a-token"}):
+            status, _, _ = d.ask("POST", f"/api/apps/guard?{query}", {"path": os.path.join(self.root, "draft.md")},
+                                 headers=headers)
+            self.assertIn(status, (401, 403), headers)
+        why = guard("c1", os.path.join(self.root, "draft.md"))
         self.assertIn("docwriter_edit_doc", why)
-        self.assertIsNone(d.guard("g", "c2", os.path.join(self.root, "draft.md")))   # not attached: not its
-        self.assertIsNone(d.guard("g", "c1", os.path.join(self.root, "notes.md")))
+        # another agent of its group, not attached: told too (Galaxia: every agent of a group is given the edit guard)
+        self.assertIn("docwriter_edit_doc", guard("c2", os.path.join(self.root, "draft.md")))
+        self.assertIsNone(guard("c1", os.path.join(self.root, "notes.md")))
 
     def test_an_older_docwriter_s_actor_is_adopted(self):
         key = "12" * 8
