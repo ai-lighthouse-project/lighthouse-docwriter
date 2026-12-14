@@ -325,10 +325,10 @@ async function follow(after: number, emit: Emit, signal: AbortSignal, planMode: 
 			}
 			if (!asked && !told && Date.now() - sentAt > SILENT_MS) {
 				told = true;
-				emit('sdk_notification', { priority: 'high', text: 'No word from the actor yet: its terminal may be asking '
+				emit('sdk_notification', { priority: 'high', text: 'No word from the agent yet: its terminal may be asking '
 					+ 'something first, such as whether to trust this folder: see its Terminal (the view buttons above).' });
 			}
-			if (a?.status === 'error') throw new Error(a.failing?.text || 'The actor stopped on an error: see its Terminal.');
+			if (a?.status === 'error') throw new Error(a.failing?.text || 'The agent stopped on an error: see its Terminal.');
 			const idle = !!a && a.status !== 'running' && a.status !== 'asking';
 			if (asked && idle && (seenRunning || endsWithReply || Date.now() - changedAt > QUIET_MS)) break;
 			if (!asked && idle && seenRunning && Date.now() - sentAt > QUIET_MS * 3) break;   // its turn came and went unseen
@@ -375,10 +375,10 @@ export async function render(body: any, signal: AbortSignal | null | undefined):
 				const kv = await kvGet(SNAPSHOTS);
 				const { prompt, snapshots } = buildMultiTabPrompt(active, infos, previewTabs, message, !!userMessage, kv);
 				if (Array.isArray(body.images) && body.images.length) {
-					emit('sdk_notification', { text: 'Images are not sent to the actor: only the words of the message.', priority: 'high' });
+					emit('sdk_notification', { text: 'Images are not sent to the agent: only the words of the message.', priority: 'high' });
 				}
 				const after = await newestRow();
-				if (!agent()) throw new Error('No actor works with this DocWriter: attach one (its head\'s agents).');
+				if (!agent()) throw new Error('No agent works with this DocWriter: attach one (its head\'s agents).');
 				// (1.11) what it is, kept by Galaxia: the user's own words, else the app's own ask (app.toml's [[messages]])
 				const document = active || 'the documents';
 				const said = reviewer && active
@@ -415,7 +415,7 @@ export async function answerQuestion(body: { id?: string; answers?: Record<strin
 	const a = current();
 	const ask = a?.asking;
 	if (!ask || ask.call !== body.id) {
-		return new Response(JSON.stringify({ error: 'The actor is not asking that question now: answer it in its Terminal.' }), { status: 404 });
+		return new Response(JSON.stringify({ error: 'The agent is not asking that question now: answer it in its Terminal.' }), { status: 404 });
 	}
 	const answers = (ask.questions ?? []).map((q) => {
 		const said = body.answers?.[q.question] ?? '';

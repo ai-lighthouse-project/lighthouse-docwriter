@@ -130,10 +130,10 @@ class RoomTest(Folder):
         self.assertEqual(room.save("p1", "# Title\n\nTyped.\n"), {"saved": True})
         self.assertEqual(self.read("draft.md"), "# Title\n\nTyped.\n")
         time.sleep(0.01)
-        self.write("draft.md", "# Title\n\nAn actor's.\n")
+        self.write("draft.md", "# Title\n\nAn agent's.\n")
         room.check()
         told = drain(q1) + drain(q2)
-        self.assertEqual(told, [("external", {"text": "# Title\n\nAn actor's.\n"})])   # to one page only
+        self.assertEqual(told, [("external", {"text": "# Title\n\nAn agent's.\n"})])   # to one page only
         self.write("draft.md", "# Title\n\nAgain.\n")
         self.assertEqual(room.save("p1", "# Title\n\nMine.\n"), {"saved": False, "changed": True})
         self.assertEqual(self.read("draft.md"), "# Title\n\nAgain.\n")          # not written over
@@ -189,7 +189,7 @@ class DocWritersTest(Kept):
         with self.assertRaises(core.DocWriterError):
             self.dws.config("0" * 16)
         self.dws.keep("ef" * 8, self.root, "g")
-        self.assertIn("No actor works with this DocWriter", self.dws.config("ef" * 8)["error"])
+        self.assertIn("No agent works with this DocWriter", self.dws.config("ef" * 8)["error"])
         self.dws.attach("ef" * 8, "c3")
         self.assertEqual(self.dws.config("ef" * 8)["channel"], "c3")
 
@@ -307,7 +307,7 @@ class BackendTest(Faked):
         self.assertIn("no directory", str(refused.exception))
         status, cfg = self.ask(f, i, "GET", "dw")
         self.assertEqual((status, cfg["root"], cfg["channel"]), (200, self.root, ""))
-        self.assertIn("No actor works with this DocWriter", cfg["error"])
+        self.assertIn("No agent works with this DocWriter", cfg["error"])
         f.attach(i, "c1")
         f.attach(i, "c2")
         status, cfg = self.ask(f, i, "GET", "dw")

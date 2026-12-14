@@ -139,8 +139,8 @@ test("a change of its file on disk reaches the panel from its backend, and is fo
 }) => {
   const { root, draft } = folder();
   const { panel } = await openDocWriter(page, root);
-  fs.writeFileSync(draft, "# Title\n\nAn actor's change.\n"); // as an agent's own tools would
-  await expect(paragraph(panel, "An actor's change.")).toHaveCount(1);
+  fs.writeFileSync(draft, "# Title\n\nAn agent's change.\n"); // as an agent's own tools would
+  await expect(paragraph(panel, "An agent's change.")).toHaveCount(1);
   await expect(paragraph(panel, "Body.")).toHaveCount(0);
 });
 
