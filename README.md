@@ -1,6 +1,6 @@
 # DocWriter
 
-A wrapper around [DocWriter](https://github.com/docwriter-org/docwriter) to make a Lighthouse app.
+A wrapper around [DocWriter](https://github.com/docwriter-org/docwriter) to make it a Lighthouse app.
 
 ```sh
 lighthouse apps install https://github.com/ai-lighthouse-project/lighthouse-docwriter
