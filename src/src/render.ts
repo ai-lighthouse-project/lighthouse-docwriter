@@ -1,7 +1,7 @@
 // DocWriter's /api/render, with the actor as its agent: the request -- what the author asked, or a wake-up, a
 // critique pass -- made into DocWriter's per-turn prompt (as upstream's routes/api/render/+server.ts builds it,
 // buildMultiTabPrompt and its parts, from this page's documents), sent to the actor as a message (the platform
-// types it into its terminal, or starts it with it: the panel kit's agents.send), and the actor's turn, as Galaxia
+// types it into its terminal, or starts it with it: the panel kit's agents.send), and the actor's turn, as Lighthouse
 // records it in the gatherer (agents.transcript), streamed back as the events DocWriter's page reads -- its words,
 // thinking, tool calls and results, a question it asks -- until the turn is over (actor.ts: agents.states' status
 // of it). The hooks DocWriter runs on its agent's turns run here too: PostToolUse after each matching call's result,
@@ -379,7 +379,7 @@ export async function render(body: any, signal: AbortSignal | null | undefined):
 				}
 				const after = await newestRow();
 				if (!agent()) throw new Error('No agent works with this DocWriter: attach one (its head\'s agents).');
-				// (1.11) what it is, kept by Galaxia: the user's own words, else the app's own ask (app.toml's [[messages]])
+				// (1.11) what it is, kept by Lighthouse: the user's own words, else the app's own ask (app.toml's [[messages]])
 				const document = active || 'the documents';
 				const said = reviewer && active
 					? { kind: 'review', fields: { document, reviewer: reviewer.name } }

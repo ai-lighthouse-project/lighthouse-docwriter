@@ -1,7 +1,7 @@
 """DocWriter's own tests, run as its own repository runs them (`python -m unittest discover -s tests` in the app's
-folder, against an installed Galaxia: galaxia/testing/README.md): its documents shared between its pages
+folder, against an installed Lighthouse: galaxia/testing/README.md): its documents shared between its pages
 (pycrdt, kept unread), the file on disk folded in by one page, DocWriter's own routes, its pages let go with their
-panels, its setting, its records, its guard on the agent's own edits -- its backend's `setup` run against a fake Galaxia
+panels, its setting, its records, its guard on the agent's own edits -- its backend's `setup` run against a fake Lighthouse
 (galaxia_app.testing's FakeGalaxia), and as its own process under a real platform (galaxia.testing's
 Platform: the host's tool gateway gives only an attached agent its tools, instructions and guard), its older actors
 adopted -- and its panel built from the DocWriter its submodule pins, pdf.js's viewer in it."""
@@ -21,7 +21,7 @@ import urllib.parse
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Galaxia's harness first: the galaxia_app imported after is the one Galaxia's platform runs the app's process with
+# Lighthouse's harness first: the galaxia_app imported after is the one Lighthouse's platform runs the app's process with
 from galaxia.testing import Platform, HomeBase  # noqa: E402
 import galaxia_app  # noqa: E402
 from galaxia_app import Invalid  # noqa: E402
@@ -159,7 +159,7 @@ class RoomTest(Folder):
 
 
 class Kept(Folder):
-    """A DocWriter of the folder, as the backend keeps one Galaxia opened: what it tells its panels and records."""
+    """A DocWriter of the folder, as the backend keeps one Lighthouse opened: what it tells its panels and records."""
 
     def setUp(self):
         super().setUp()
@@ -271,7 +271,7 @@ class DocWritersTest(Kept):
 
 
 class Faked(Folder):
-    """Its backend (backend.py's `setup`) run against a fake Galaxia, which checks each call against its manifest: a home
+    """Its backend (backend.py's `setup`) run against a fake Lighthouse, which checks each call against its manifest: a home
     of the test's (data.home), its data folder in it (<home>/apps/docwriter/data)."""
 
     def setUp(self):
@@ -473,7 +473,7 @@ class AppTest(Hosted):
         def guard(channel, path):
             """What the apps say to agent `channel` about to change `path` with its own edit tools (POST
             /api/apps/guard), asked with a run token of its own, minted in the test's home, as a run's edit guard
-            sends one: since Galaxia's step 32.3a a call made as an agent with none is refused."""
+            sends one: since Lighthouse's step 32.3a a call made as an agent with none is refused."""
             from galaxia.agents.execution.runtime import run_tokens
             query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
             token = run_tokens.mint(channel, home=d.home)
@@ -489,7 +489,7 @@ class AppTest(Hosted):
             self.assertIn(status, (401, 403), headers)
         why = guard("c1", os.path.join(self.root, "draft.md"))
         self.assertIn("docwriter_edit_doc", why)
-        # another agent of its group, not attached: told too (Galaxia: every agent of a group is given the edit guard)
+        # another agent of its group, not attached: told too (Lighthouse: every agent of a group is given the edit guard)
         self.assertIn("docwriter_edit_doc", guard("c2", os.path.join(self.root, "draft.md")))
         self.assertIsNone(guard("c1", os.path.join(self.root, "notes.md")))
 
@@ -510,7 +510,7 @@ class AppTest(Hosted):
 class ServedTest(Hosted):
     """Its panel and its backend on its own origin -- pdf.js's viewer its panel's own -- and its mark from the
     platform's. (What the host does with an app that starts an agent of its own -- the gateway, the guard, its agent
-    started from the menu or by the coordinator agent -- Galaxia's own tests check on its test app Scribe.)"""
+    started from the menu or by the coordinator agent -- Lighthouse's own tests check on its test app Scribe.)"""
 
     def test_its_page_and_its_backend_on_its_own_origin(self):
         d = self.platform()
@@ -518,7 +518,7 @@ class ServedTest(Hosted):
         port = int(d.origin("docwriter").rsplit(":", 1)[1])
         status, page, _ = d.ask("GET", "/", port=port)
         self.assertEqual(status, 200)
-        self.assertIn(b"/_galaxia/galaxia.js", page)                                # the panel kit, from Galaxia
+        self.assertIn(b"/_galaxia/galaxia.js", page)                                # the panel kit, from Lighthouse
         status, cfg = self.ask(d, inst, "GET", "dw")                                 # its instance in the path
         self.assertEqual((status, cfg["root"]), (200, self.root))
         status, _, _ = d.ask("GET", f"/api/dw?gatherer=g&instance={inst.id}", port=port)   # or the query
@@ -548,7 +548,7 @@ class ServedTest(Hosted):
 
 
 class PanelTest(unittest.TestCase):
-    """The built page (panel/, with pdf.js's viewer in it): every file its pages load is there, it talks to Galaxia by
+    """The built page (panel/, with pdf.js's viewer in it): every file its pages load is there, it talks to Lighthouse by
     its panel kit alone, git keeps all of it, and it is built from the DocWriter its submodule pins."""
 
     ATTR = re.compile(r'''(?:src|href)="(?![a-z]+:|#)([^"?#]+)"''')
@@ -569,7 +569,7 @@ class PanelTest(unittest.TestCase):
             with open(os.path.join(PANEL, page), encoding="utf-8") as fh:
                 loaded = self.ATTR.findall(fh.read())
             if page == "index.html":
-                self.assertIn("/_galaxia/galaxia.js", loaded)              # the panel kit, from Galaxia
+                self.assertIn("/_galaxia/galaxia.js", loaded)              # the panel kit, from Lighthouse
             for ref in loaded:
                 self.assertFalse(ref.startswith("/_ag/"), f"{page}: {ref}")   # the old paths: none
                 if ref.startswith("/_galaxia/"):
@@ -624,7 +624,7 @@ class PanelTest(unittest.TestCase):
 
 
 class IsolationTest(unittest.TestCase):
-    """Its backend imports nothing of Galaxia but galaxia_app: the modules its process imports, by name."""
+    """Its backend imports nothing of Lighthouse but galaxia_app: the modules its process imports, by name."""
 
     def test_only_galaxia_app(self):
         library = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))   # (as the platform runs it)

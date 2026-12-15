@@ -1,9 +1,9 @@
-// DocWriter's own browser tests: its panel, on its own origin, connected to Galaxia by its panel kit (Galaxia.connect)
+// DocWriter's own browser tests: its panel, on its own origin, connected to Lighthouse by its panel kit (Galaxia.connect)
 // -- opened on a folder of the test's with the test home's Claude Code actor as its agent: drawn in the platform's
 // theme; its document typed in, and the change kept in its file; a change of that file on disk (an actor's, say) told
 // to the panel by its backend (panels.tell, which the panel takes with ui.onMessage) and folded into the document; its
 // page joined from its panel (galaxia.request names it) and let go as the panel closes (panels.on_close).
-// Galaxia's helpers (./galaxia: test with its checks, the test home and its actors) are linked in by
+// Lighthouse's helpers (./galaxia: test with its checks, the test home and its actors) are linked in by
 // playwright.config.ts.
 import fs from "node:fs";
 import os from "node:os";
@@ -26,9 +26,9 @@ import * as galaxia from "./galaxia/test";
 import { CLAUDE, GATHERER, openActor } from "./galaxia/home";
 import { pickTheme } from "./galaxia/app-panels";
 
-// The apps' frames in one process in Chrome (Galaxia's oneProcess): closePanel's hover goes from the page into the
-// Sidebar's frame -- the list, where Galaxia draws it -- and on to its card's popup, which Playwright's pointer does not
-// carry across processes. A Galaxia from before the Sidebar ships none, and needs none: its list is the page's own.
+// The apps' frames in one process in Chrome (Lighthouse's oneProcess): closePanel's hover goes from the page into the
+// Sidebar's frame -- the list, where Lighthouse draws it -- and on to its card's popup, which Playwright's pointer does not
+// carry across processes. A Lighthouse from before the Sidebar ships none, and needs none: its list is the page's own.
 (galaxia as { oneProcess?: () => void }).oneProcess?.();
 
 const DRAFT = "# Title\n\nBody.\n";
@@ -73,7 +73,7 @@ async function openDocWriter(
   root: string,
 ): Promise<{ pane: Locator; panel: FrameLocator; instance: string }> {
   const channel = await channelOf(page.request, CLAUDE);
-  // opened, and its agent put with it in its task (Galaxia's openApp: an app opened for an agent is only opened)
+  // opened, and its agent put with it in its task (Lighthouse's openApp: an app opened for an agent is only opened)
   const opened = await galaxia.openApp(page, {
     data: { app: "docwriter", gatherer: GATHERER, folder: root, channel },
   });

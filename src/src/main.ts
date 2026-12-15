@@ -1,4 +1,4 @@
-// DocWriter's page in the platform: connected to Galaxia (its panel kit: galaxia.ts), this DocWriter's settings read
+// DocWriter's page in the platform: connected to Lighthouse (its panel kit: galaxia.ts), this DocWriter's settings read
 // (which folder, which actor), the page's server routes answered (backend.ts), the agent's tool calls taken
 // (tools.ts), and DocWriter's own page mounted.
 import '@fontsource/inter/latin-400.css';
@@ -23,7 +23,7 @@ import { connectGalaxia, galaxia } from './galaxia';
 import { selectedTheme } from '$lib/stores';
 import { themes, applyTheme } from '$lib/themes';
 
-await connectGalaxia();                           // Galaxia around this frame (its panel kit), first
+await connectGalaxia();                           // Lighthouse around this frame (its panel kit), first
 await loadConfig();
 setRoot(config.root);
 // a pause in typing wakes the agent (vite.config.mjs): the app's setting, as the user changes it

@@ -1,5 +1,5 @@
-// Galaxia's panel kit (/_galaxia/galaxia.js, which index.html loads from the app's own origin; its types are Galaxia's
-// frontend/packages/kit/galaxia.d.ts): this page's one way to Galaxia around it -- `Galaxia.connect()`'s object,
+// Lighthouse's panel kit (/_galaxia/galaxia.js, which index.html loads from the app's own origin; its types are Lighthouse's
+// frontend/packages/kit/galaxia.d.ts): this page's one way to Lighthouse around it -- `Galaxia.connect()`'s object,
 // bound to this DocWriter's instance. `connectGalaxia` once, first (main.ts); then:
 //   galaxia()        the object: its agents' calls (send, answer, interrupt, transcript), its tools' (tools.handle),
 //                    its backend's requests (request: its JSON answer; refused, an Error with the backend's words),
@@ -33,7 +33,7 @@ export interface RequestOptions {
 	keepalive?: boolean;
 }
 
-/** The object `Galaxia.connect()` gives (galaxia.d.ts's Galaxia): what of it this page uses. */
+/** The object `Galaxia.connect()` gives (galaxia.d.ts's Lighthouse): what of it this page uses. */
 export interface Kit {
 	readonly instance: { app: string; group: string; id: string; folder: string | null };
 	/** Its backend's request `path` for this DocWriter (a body: POST) -> its JSON answer; refused, an Error. */

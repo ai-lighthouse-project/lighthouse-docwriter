@@ -1,11 +1,11 @@
-"""DocWriter (github.com/docwriter-org/docwriter, MIT) as a Galaxia app: its page -- a writing app where the author and
+"""DocWriter (github.com/docwriter-org/docwriter, MIT) as a Lighthouse app: its page -- a writing app where the author and
 an agent edit the same draft, the agent's edits proposed beside the text until the author accepts them -- built against
-this backend (src/ -> panel/), and what its own server did, done here or in the page. What it knows of Galaxia comes
+this backend (src/ -> panel/), and what its own server did, done here or in the page. What it knows of Lighthouse comes
 through backend.py (galaxia_app); this module knows nothing of it.
 
     each DocWriter        an instance of the app (backend.py's `setup`): its KEY is the instance's id, its folder
                           the workspace; its actor an agent attached to it (the one the app's manifest offers to start
-                          with it), given its tools, instructions and edit guard by Galaxia. Its open tabs, and what
+                          with it), given its tools, instructions and edit guard by Lighthouse. Its open tabs, and what
                           its actor last saw, are its own (`kv`, scoped by its key); rules, settings and hooks are the
                           folder's
     its documents        `Docs`: each open file one Yjs document (an XmlFragment of paragraphs, DocWriter's comment
@@ -20,11 +20,11 @@ through backend.py (galaxia_app); this module knows nothing of it.
                           go when it leaves, or when the panel it joined from goes (`let_go`)
     the agent's turn      the page's: it builds DocWriter's prompt and sends it to the attached agent through the panel
                           kit (agents.send: message_agents), and follows the turn there (agents.transcript: transcript)
-    the agent's tools     the page's (DocWriter's own code, on its documents): Galaxia relays each call to a panel
+    the agent's tools     the page's (DocWriter's own code, on its documents): Lighthouse relays each call to a panel
     what the author does  `record`: the app's events in the agent's channel -- docwriter.proposal_resolved (accepted,
                           rejected or dismissed), .comment, .reply, .doc_settings -- records, never in a context
 
-Needs pycrdt (pyproject.toml; `AVAILABLE`). SyncTeX by its own copy of Galaxia's (tex.py)."""
+Needs pycrdt (pyproject.toml; `AVAILABLE`). SyncTeX by its own copy of Lighthouse's (tex.py)."""
 import base64
 import json
 import mimetypes
@@ -227,7 +227,7 @@ class _Sink:
 class _Page:
     """A DocWriter page (`DocWriters.join_page`): what concerns it -- its documents' updates and changes on disk (`doc`,
     each with its tab), the live notices (`live`) -- told to the app's panels addressed to it (`tell`), which the
-    others ignore. `panel`: the panel it joined from (Galaxia's id of it), whose going lets it go (`DocWriters.let_go`);
+    others ignore. `panel`: the panel it joined from (Lighthouse's id of it), whose going lets it go (`DocWriters.let_go`);
     `root`: its DocWriter's folder."""
 
     def __init__(self, key: str, cid: str, tell: Callable[[dict], None], panel: Optional[str] = None, root: str = ""):
@@ -492,7 +492,7 @@ def _stat(path: str) -> Optional[tuple]:
 
 
 class DocWriters:
-    """Every DocWriter the app serves (module doc): its instances, by key, as Galaxia gives them (backend.py)."""
+    """Every DocWriter the app serves (module doc): its instances, by key, as Lighthouse gives them (backend.py)."""
 
     def __init__(self, tell: Callable[[str, dict], None], record: Callable[[str, str, dict], None],
                  wake: Callable[[], bool] = lambda: False):
@@ -512,7 +512,7 @@ class DocWriters:
     # -- which DocWriter
 
     def keep(self, key: str, root: str, gatherer: str, channel: str = "") -> None:
-        """An instance Galaxia opened (or adopted, or had open when the backend started): its folder, its gatherer, its
+        """An instance Lighthouse opened (or adopted, or had open when the backend started): its folder, its gatherer, its
         agent's channel."""
         with self.lock:
             self.writers[key] = {"key": key, "root": os.path.realpath(root), "gatherer": gatherer, "channel": channel}
@@ -571,7 +571,7 @@ class DocWriters:
         return inside(root, tab_id(root, tab))
 
     def join_page(self, key: str, cid: str, panel: Optional[str] = None) -> _Page:
-        """A page there (`_Page`), from `panel` (Galaxia's id of the panel it is in), told what concerns it from now
+        """A page there (`_Page`), from `panel` (Lighthouse's id of the panel it is in), told what concerns it from now
         on; one coming back under the same id takes its old place (its documents joined again: yjs-doc.ts). It is let
         go -- its documents left, its notices no longer sent -- when it leaves (`leave_page`), or its panel goes
         (`let_go`); it asks every few seconds whether it is still known here (`alive`), and joins again if not (this
@@ -936,7 +936,7 @@ class DocWriters:
 
     def preview(self, key: str, path: str) -> Tuple[str, str]:
         """A file of the folder, for the preview (a PDF, an image, a page): (its path, what it is served as) -- the
-        backend has Galaxia serve it from disk (Response.file_at), in the ranges the page asks for. Watched from now
+        backend has Lighthouse serve it from disk (Response.file_at), in the ranges the page asks for. Watched from now
         on, so a change to it reloads the preview (`Live`)."""
         root = self.row(key)["root"]
         full = inside(root, path, must_exist=True)

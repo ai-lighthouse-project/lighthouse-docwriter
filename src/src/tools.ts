@@ -1,6 +1,6 @@
 // The agent's document tools -- DocWriter's own (mcp-doc-tools.ts: edit_doc, read_doc, write_doc, comment_doc,
-// reply_to_comment, list_threads), run here, on this page's documents. The agent calls them through Galaxia's tool
-// gateway (docwriter_<tool>: the app's tools.json, written from tools-list.ts); Galaxia passes each call to a panel of
+// reply_to_comment, list_threads), run here, on this page's documents. The agent calls them through Lighthouse's tool
+// gateway (docwriter_<tool>: the app's tools.json, written from tools-list.ts); Lighthouse passes each call to a panel of
 // this DocWriter, and the page answers it through the panel kit (tools.handle). Upstream's server opened a document
 // through Hocuspocus to change it; here that handle opens the page's own copy (yjs-doc.ts), and the change reaches
 // the backend and every other page as any edit does.
@@ -37,7 +37,7 @@ async function run(name: string, args: Record<string, unknown>) {
 	}
 }
 
-/** This page answers the agent's calls of DocWriter's tools (Galaxia passes each to an open panel: the panel kit's
+/** This page answers the agent's calls of DocWriter's tools (Lighthouse passes each to an open panel: the panel kit's
  * tools.handle), one at a time, in the order they come. */
 export function serveTools(_bus: Bus): void {
 	let chain: Promise<unknown> = Promise.resolve();

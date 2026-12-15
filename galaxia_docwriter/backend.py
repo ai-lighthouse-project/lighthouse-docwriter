@@ -1,7 +1,7 @@
 """DocWriter's backend (app.toml): a plain program on galaxia_app, run as its manifest says (`python -m
 galaxia_docwriter.backend`) -- `setup(galaxia)` registers what it answers on the `galaxia` object (connect()'s, or a
 test's FakeGalaxia's), then `galaxia.run()` serves it until the platform closes the connection. The app's side of what
-core.py does (module doc there); it imports nothing of Galaxia but galaxia_app.
+core.py does (module doc there); it imports nothing of Lighthouse but galaxia_app.
 
     an instance      a DocWriter: its key the instance's id, its folder the workspace -- kept as a handler first sees it
                      (`known`): opened, or open already when the backend started (instances.list)
@@ -70,7 +70,7 @@ def setup(galaxia) -> core.DocWriters:
             return
         try:
             here.panels.tell(message)
-        except GalaxiaError:                    # its instance closed meanwhile, or Galaxia gone
+        except GalaxiaError:                    # its instance closed meanwhile, or Lighthouse gone
             pass
 
     def record(key: str, kind: str, payload: dict) -> None:
