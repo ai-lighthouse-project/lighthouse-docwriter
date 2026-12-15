@@ -1,12 +1,6 @@
 # DocWriter
 
-Write with an agent that proposes its edits beside your text: [DocWriter](https://github.com/docwriter-org/docwriter)
-(MIT) in a panel, where you and an agent of its own edit the same draft, the agent's edits proposed beside the text
-until you accept them, with comment threads between you. One per folder it is opened on; a LaTeX draft builds to a
-PDF shown beside it (pdflatex and synctex, where installed).
-
-An app of [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse) (`app.toml`: what it is, its tools, what it may do). Its
-backend is the Python package `galaxia_docwriter` (`python -m galaxia_docwriter.backend`), its panel `panel/`.
+A wrapper around [DocWriter](https://github.com/docwriter-org/docwriter) to make a Lighthouse app.
 
 ## Install
 
