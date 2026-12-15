@@ -1,6 +1,6 @@
 # DocWriter
 
-Write with a Lighthouse agent that proposes edits beside your draft for you to review.
+A wrapper around [DocWriter](https://github.com/docwriter-org/docwriter) to make a Lighthouse app.
 
 ```sh
 lighthouse apps install https://github.com/ai-lighthouse-project/lighthouse-docwriter
