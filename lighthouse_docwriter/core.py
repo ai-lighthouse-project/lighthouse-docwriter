@@ -1,7 +1,7 @@
 """DocWriter (github.com/docwriter-org/docwriter, MIT) as a Lighthouse app: its page -- a writing app where the author and
 an agent edit the same draft, the agent's edits proposed beside the text until the author accepts them -- built against
 this backend (src/ -> panel/), and what its own server did, done here or in the page. What it knows of Lighthouse comes
-through backend.py (galaxia_app); this module knows nothing of it.
+through backend.py (lighthouse_app); this module knows nothing of it.
 
     each DocWriter        an instance of the app (backend.py's `setup`): its KEY is the instance's id, its folder
                           the workspace; its actor an agent attached to it (the one the app's manifest offers to start

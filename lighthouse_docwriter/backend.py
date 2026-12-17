@@ -1,12 +1,12 @@
-"""DocWriter's backend (app.toml): a plain program on galaxia_app, run as its manifest says (`python -m
-galaxia_docwriter.backend`) -- `setup(galaxia)` registers what it answers on the `galaxia` object (connect()'s, or a
-test's FakeGalaxia's), then `galaxia.run()` serves it until the platform closes the connection. The app's side of what
-core.py does (module doc there); it imports nothing of Lighthouse but galaxia_app.
+"""DocWriter's backend (app.toml): a plain program on lighthouse_app, run as its manifest says (`python -m
+lighthouse_docwriter.backend`) -- `setup(lighthouse)` registers what it answers on the `lighthouse` object (connect()'s, or a
+test's FakeLighthouse's), then `lighthouse.run()` serves it until the platform closes the connection. The app's side of what
+core.py does (module doc there); it imports nothing of Lighthouse but lighthouse_app.
 
     an instance      a DocWriter: its key the instance's id, its folder the workspace -- kept as a handler first sees it
                      (`known`): opened, or open already when the backend started (instances.list)
     its agent        the first attached to it; who is attached told to its panels as one is attached or detached
-                     ({"agents": [...]}: src/src/galaxia.ts)
+                     ({"agents": [...]}: src/src/lighthouse.ts)
     its pages        a page joins from a panel (page/join: the panel's id, Request.panel); the panel gone
                      (panels.on_close), its pages are let go -- their documents left, their notices no longer sent
     what it tells    what concerns one page, to its panels (panels.tell), addressed to that page
@@ -18,7 +18,7 @@ What it keeps is in its own database, in its data folder (docwriter.db): the doc
 and folder keeps.
 
 Its page's requests, each a route (core.py's DocWriters answers them), under /api/w/<gatherer>/<instance>/ on its origin
-(or with the instance in the query, as galaxia.request names it) -- refused as {"error": why} with a status, as
+(or with the instance in the query, as lighthouse.request names it) -- refused as {"error": why} with a status, as
 DocWriter's page reads a refusal:
 
     GET  dw                  its settings: its folder, its agent's channel, ...
@@ -40,7 +40,7 @@ import os
 import threading
 from typing import Any, Callable, Dict, List, Optional
 
-from galaxia_app import GalaxiaError, Invalid, Response, connect
+from lighthouse_app import LighthouseError, Invalid, Response, connect
 
 from . import core
 
@@ -49,15 +49,15 @@ PANEL = os.path.join(APP, "panel")
 API_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 
-def setup(galaxia) -> core.DocWriters:
-    """DocWriter's handlers, registered on `galaxia` -> the DocWriters it serves (closed as its program ends)."""
+def setup(lighthouse) -> core.DocWriters:
+    """DocWriter's handlers, registered on `lighthouse` -> the DocWriters it serves (closed as its program ends)."""
     lock = threading.Lock()
-    seen: Dict[str, Any] = {}                  # key -> galaxia.at(its instance), as a handler last saw it
+    seen: Dict[str, Any] = {}                  # key -> lighthouse.at(its instance), as a handler last saw it
     settings: Dict[str, Any] = {}              # its settings, read once, then as the user changes them
 
     def wake() -> bool:
         if not settings:
-            settings.update(galaxia.settings.get())
+            settings.update(lighthouse.settings.get())
         return bool(settings.get("wake"))
 
     def at(key: str):
@@ -70,7 +70,7 @@ def setup(galaxia) -> core.DocWriters:
             return
         try:
             here.panels.tell(message)
-        except GalaxiaError:                    # its instance closed meanwhile, or Lighthouse gone
+        except LighthouseError:                    # its instance closed meanwhile, or Lighthouse gone
             pass
 
     def record(key: str, kind: str, payload: dict) -> None:
@@ -82,7 +82,7 @@ def setup(galaxia) -> core.DocWriters:
             channel = None
         here.events.insert([{"type": f"docwriter.{kind}", "payload": payload}], channel)
 
-    core.DB_PATH = os.path.join(galaxia.data.folder(), "docwriter.db")
+    core.DB_PATH = os.path.join(lighthouse.data.folder(), "docwriter.db")
     writers = core.DocWriters(tell, record, wake)
 
     def known(here, channels: Optional[List[str]] = None) -> None:
@@ -96,7 +96,7 @@ def setup(galaxia) -> core.DocWriters:
         if channels is None:
             try:
                 channels = [str(c) for c in here.agents.attached()]
-            except GalaxiaError:
+            except LighthouseError:
                 channels = []
         with lock:
             if key in seen:
@@ -105,18 +105,18 @@ def setup(galaxia) -> core.DocWriters:
         writers.keep(key, here.instance.folder or "", here.instance.gatherer, channels[0] if channels else "")
 
     def agents(here) -> None:
-        """Its panels told who is attached now: the page's agent is the first of them (src/src/galaxia.ts)."""
+        """Its panels told who is attached now: the page's agent is the first of them (src/src/lighthouse.ts)."""
         try:
             here.panels.tell({"agents": [str(c) for c in here.agents.attached()]})
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     # -- its instances, its agents, its panels, its setting
 
-    @galaxia.instances.on_open
+    @lighthouse.instances.on_open
     def opened(here, args):
         if not core.AVAILABLE:
-            raise GalaxiaError("DocWriter needs pycrdt where its backend runs (its pyproject.toml): pip install pycrdt, "
+            raise LighthouseError("DocWriter needs pycrdt where its backend runs (its pyproject.toml): pip install pycrdt, "
                                "then restart it", "unavailable")
         folder = here.instance.folder or ""
         if not os.path.isdir(folder):
@@ -124,31 +124,31 @@ def setup(galaxia) -> core.DocWriters:
         known(here, [])                          # new (or adopted): its agents attached after
         return {"title": os.path.basename(folder.rstrip("/")) or folder}
 
-    @galaxia.instances.on_close
+    @lighthouse.instances.on_close
     def closed(here):
         with lock:
             seen.pop(here.instance.id, None)
 
-    @galaxia.agents.on_attached
+    @lighthouse.agents.on_attached
     def attached(here, channel):
         known(here)
         writers.attach(here.instance.id, channel)
         agents(here)
 
-    @galaxia.agents.on_detached
+    @lighthouse.agents.on_detached
     def detached(here, channel):
         agents(here)
 
-    @galaxia.panels.on_close
+    @lighthouse.panels.on_close
     def panel_closed(here, panel):
         writers.let_go(here.instance.id, panel)
 
-    @galaxia.settings.on_change
+    @lighthouse.settings.on_change
     def settings_changed(now):
         settings.clear()
         settings.update(now)
 
-    @galaxia.edits.guard
+    @lighthouse.edits.guard
     def guard(here, path, caller):
         known(here)
         try:
@@ -177,7 +177,7 @@ def setup(galaxia) -> core.DocWriters:
                     return _error(exc.status, str(exc))
                 except (ValueError, OSError) as exc:
                     return _error(400, f"{type(exc).__name__}: {exc}")
-            galaxia.requests.route(method, path, answer)
+            lighthouse.requests.route(method, path, answer)
             return fn
         return register
 
@@ -256,10 +256,10 @@ def setup(galaxia) -> core.DocWriters:
     def files(key, body):
         return writers.fs(key, body)
 
-    for d in galaxia.instances.list():          # those open already (the backend started again): known at once
+    for d in lighthouse.instances.list():          # those open already (the backend started again): known at once
         try:
-            known(galaxia.at(d))
-        except GalaxiaError:                    # closed meanwhile
+            known(lighthouse.at(d))
+        except LighthouseError:                    # closed meanwhile
             pass
     return writers
 
@@ -269,7 +269,7 @@ def _error(status: int, text: str) -> Response:
 
 
 if __name__ == "__main__":
-    galaxia = connect()
-    writers = setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    writers = setup(lighthouse)
+    lighthouse.run()
     writers.close()

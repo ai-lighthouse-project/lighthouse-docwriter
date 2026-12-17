@@ -21,7 +21,7 @@ import { render, answerQuestion } from './render';
 import { base } from './base';
 import { meta, noteTabs } from './state';
 import { platformTheme } from './actor';
-import { galaxia } from './galaxia';
+import { lighthouse } from './lighthouse';
 
 const realFetch = window.fetch.bind(window);
 const json = { 'Content-Type': 'application/json' };
@@ -37,7 +37,7 @@ async function docFor(tabId: string): Promise<Y.Doc> {
 /** What the reader decided, kept in the gatherer as the app's own event in the actor's channel (its backend's
  * `record`). */
 function record(type: string, payload: Record<string, unknown>): void {
-	galaxia().request('record', { type, payload }).catch((e) => console.error('DocWriter: not recorded:', e));
+	lighthouse().request('record', { type, payload }).catch((e) => console.error('DocWriter: not recorded:', e));
 }
 
 /** The proposals of threads `ids`, as they stand before they are settled: what the event says was decided. */
@@ -58,7 +58,7 @@ async function threadAction(tabId: string, body: any): Promise<Response> {
 			}
 		}, USER_ORIGIN);
 		record('proposal_resolved', { file: tabId, outcome, proposals: decided });
-		galaxia().request('kv', { set: { [`last_seen:${tabId}`]: proposedText(doc) } })   // upstream's touchLastSeen
+		lighthouse().request('kv', { set: { [`last_seen:${tabId}`]: proposedText(doc) } })   // upstream's touchLastSeen
 			.catch(() => {});
 		if (outcome === 'accepted') void saveTab(tabId);
 	};

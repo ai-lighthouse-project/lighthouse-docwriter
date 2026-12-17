@@ -1,7 +1,7 @@
-// Lighthouse's panel kit (/_galaxia/galaxia.js, which index.html loads from the app's own origin; its types are Lighthouse's
-// frontend/packages/kit/galaxia.d.ts): this page's one way to Lighthouse around it -- `Galaxia.connect()`'s object,
-// bound to this DocWriter's instance. `connectGalaxia` once, first (main.ts); then:
-//   galaxia()        the object: its agents' calls (send, answer, interrupt, transcript), its tools' (tools.handle),
+// Lighthouse's panel kit (/_lighthouse/lighthouse.js, which index.html loads from the app's own origin; its types are Lighthouse's
+// frontend/packages/kit/lighthouse.d.ts): this page's one way to Lighthouse around it -- `Lighthouse.connect()`'s object,
+// bound to this DocWriter's instance. `connectLighthouse` once, first (main.ts); then:
+//   lighthouse()        the object: its agents' calls (send, answer, interrupt, transcript), its tools' (tools.handle),
 //                    its backend's requests (request: its JSON answer; refused, an Error with the backend's words),
 //                    its settings as the user changes them (settings.onChange)
 //   agent()          this DocWriter's agent: the first attached to it (the one started with it) -- asked once as the
@@ -20,20 +20,20 @@ export interface AgentState {
 	failing?: { text?: string } | null; stopped?: { kind: string } | null;
 }
 
-/** A call's answer that comes as a stream (galaxia.d.ts's GalaxiaStream): what of it this page uses. */
+/** A call's answer that comes as a stream (lighthouse.d.ts's LighthouseStream): what of it this page uses. */
 interface Stream<T> {
 	on(fn: (item: T) => void): Stream<T>;
 	close(): void;
 	readonly done: Promise<Error | null>;
 }
 
-/** galaxia.request's options (galaxia.d.ts's GalaxiaRequestOptions): what of them this page uses. */
+/** lighthouse.request's options (lighthouse.d.ts's LighthouseRequestOptions): what of them this page uses. */
 export interface RequestOptions {
 	query?: Record<string, string>;
 	keepalive?: boolean;
 }
 
-/** The object `Galaxia.connect()` gives (galaxia.d.ts's Lighthouse): what of it this page uses. */
+/** The object `Lighthouse.connect()` gives (lighthouse.d.ts's Lighthouse): what of it this page uses. */
 export interface Kit {
 	readonly instance: { app: string; group: string; id: string; folder: string | null };
 	/** Its backend's request `path` for this DocWriter (a body: POST) -> its JSON answer; refused, an Error. */
@@ -87,8 +87,8 @@ function followStates(): void {
 	}, AGAIN_MS));
 }
 
-export async function connectGalaxia(): Promise<Kit> {
-	kit = await (globalThis as { Galaxia?: { connect(): Promise<Kit> } }).Galaxia!.connect();
+export async function connectLighthouse(): Promise<Kit> {
+	kit = await (globalThis as { Lighthouse?: { connect(): Promise<Kit> } }).Lighthouse!.connect();
 	kit.ui.onMessage((m) => { if (m && Array.isArray(m.agents)) setAttached(m.agents); });
 	setAttached(await kit.agents.attached().catch(() => []));
 	followStates();
@@ -103,7 +103,7 @@ export async function connectGalaxia(): Promise<Kit> {
 	return kit;
 }
 
-export const galaxia = (): Kit => kit!;
+export const lighthouse = (): Kit => kit!;
 
 /** This DocWriter's agent: the first attached to it (the one started with it). */
 export const agent = (): string => attached[0] ?? '';
@@ -130,7 +130,7 @@ export function onMessage(l: (m: any) => void): void {
 	kit!.ui.onMessage(l);
 }
 
-/** The path of DocWriter's own route `route` (the backend's api/<route...>: api/tabs, api/hooks, ...) as galaxia.request
+/** The path of DocWriter's own route `route` (the backend's api/<route...>: api/tabs, api/hooks, ...) as lighthouse.request
  * takes it. The kit drops one leading "api/" of a path it is given (the protocol's apiPath), so a bare 'api/tabs'
  * reaches the backend as 'tabs', which no route answers: 404 "not found". */
 export const dwApi = (route: string): string => 'api/api/' + route.replace(/^\/+/, '');

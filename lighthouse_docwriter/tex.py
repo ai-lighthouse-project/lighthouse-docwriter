@@ -1,6 +1,6 @@
 """SyncTeX, for DocWriter's preview of a PDF built from TeX sources (core.py's `synctex`) -- DocWriter's own copy of
 what Lighthouse's app kit once had for its apps (its tex.py), so that the app imports nothing of Lighthouse
-but galaxia_app: between a place in the PDF and a line of its source, by the `synctex` command (TeX Live's), as `synctex
+but lighthouse_app: between a place in the PDF and a line of its source, by the `synctex` command (TeX Live's), as `synctex
 view` and `synctex edit` answer. What a path may be -- in the app's folder -- is the app's to check; this only runs the
 tool and reads what it says.
 

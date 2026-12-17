@@ -1,7 +1,7 @@
 // What the page knows of its DocWriter, kept as the page's requests come and go (backend.ts): which DocWriter this
 // is (`config`, from its backend), its open tabs, its rules. DocWriter's server code the page runs (its document
 // tools: tools.ts) reads them here, synchronously, as upstream reads its database.
-import { galaxia } from './galaxia';
+import { lighthouse } from './lighthouse';
 
 export interface Config {
 	key: string;            // this DocWriter's: its folder and its actor
@@ -24,7 +24,7 @@ export const meta: { rules: Array<{ text: string; examples?: unknown[] }>; agent
 /** This DocWriter's, from its backend (dw); refused, why, as its `error`. */
 export async function loadConfig(): Promise<void> {
 	try {
-		Object.assign(config, await galaxia().request('dw'));
+		Object.assign(config, await lighthouse().request('dw'));
 	} catch (e) {
 		config.error = (e as Error).message;
 	}

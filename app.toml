@@ -1,7 +1,7 @@
 # DocWriter (github.com/docwriter-org/docwriter, MIT): a writing app where the author and an agent edit the same draft,
 # the agent's edits proposed beside the text until the author accepts them. One per folder it is opened on, each with
 # an agent of its own (started with it), who alone is given its tools and instructions. Its backend is a process of its
-# own, written with galaxia_app: a Python package, galaxia_docwriter/ (pyproject.toml); its page is DocWriter's own,
+# own, written with lighthouse_app: a Python package, lighthouse_docwriter/ (pyproject.toml); its page is DocWriter's own,
 # built against that backend and Lighthouse's panel kit (src/ -> panel/, tools.json, instructions.md: `npm ci && npm run
 # build` in src/).
 name = "docwriter"
@@ -13,7 +13,7 @@ access = "task"
 instructions_file = "instructions.md"
 tools_file = "tools.json"
 mark = "mark.svg"
-galaxia = "1.11"
+lighthouse = "1.31"
 
 [agent]
 offered = true
@@ -45,7 +45,7 @@ shape = "notice"
 line = "Wake-up on {document}: the notes left in it"
 
 [backend]
-command = ["python", "-m", "galaxia_docwriter.backend"]
+command = ["python", "-m", "lighthouse_docwriter.backend"]
 
 [panel]
 entry = "panel/index.html"

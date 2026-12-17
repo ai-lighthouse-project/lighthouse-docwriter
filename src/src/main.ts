@@ -1,4 +1,4 @@
-// DocWriter's page in the platform: connected to Lighthouse (its panel kit: galaxia.ts), this DocWriter's settings read
+// DocWriter's page in the platform: connected to Lighthouse (its panel kit: lighthouse.ts), this DocWriter's settings read
 // (which folder, which actor), the page's server routes answered (backend.ts), the agent's tool calls taken
 // (tools.ts), and DocWriter's own page mounted.
 import '@fontsource/inter/latin-400.css';
@@ -19,16 +19,16 @@ import { makeBus, installLive } from './bus';
 import { useBus } from './yjs-doc';
 import App from './App.svelte';
 import { onTheme } from './actor';
-import { connectGalaxia, galaxia } from './galaxia';
+import { connectLighthouse, lighthouse } from './lighthouse';
 import { selectedTheme } from '$lib/stores';
 import { themes, applyTheme } from '$lib/themes';
 
-await connectGalaxia();                           // Lighthouse around this frame (its panel kit), first
+await connectLighthouse();                           // Lighthouse around this frame (its panel kit), first
 await loadConfig();
 setRoot(config.root);
 // a pause in typing wakes the agent (vite.config.mjs): the app's setting, as the user changes it
 (globalThis as { __dwWake?: boolean }).__dwWake = config.wake;
-galaxia().settings.onChange((s) => { (globalThis as { __dwWake?: boolean }).__dwWake = !!s.wake; });
+lighthouse().settings.onChange((s) => { (globalThis as { __dwWake?: boolean }).__dwWake = !!s.wake; });
 // DocWriter's menus, less what is not offered here: Word comments, style calibration and its study data, its own
 // agent sessions, API keys and skills (the actor has its own model, login, sessions and skills)
 const LEFT_OUT = new Set(['Import feedback…', 'Calibrate your style', 'Export study data', 'Sessions', 'API keys', 'Skills']);

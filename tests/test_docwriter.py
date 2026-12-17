@@ -1,8 +1,8 @@
 """DocWriter's own tests, run as its own repository runs them (`python -m unittest discover -s tests` in the app's
-folder, against an installed Lighthouse: galaxia/testing/README.md): its documents shared between its pages
+folder, against an installed Lighthouse: lighthouse/testing/README.md): its documents shared between its pages
 (pycrdt, kept unread), the file on disk folded in by one page, DocWriter's own routes, its pages let go with their
 panels, its setting, its records, its guard on the agent's own edits -- its backend's `setup` run against a fake Lighthouse
-(galaxia_app.testing's FakeGalaxia), and as its own process under a real platform (galaxia.testing's
+(lighthouse_app.testing's FakeLighthouse), and as its own process under a real platform (lighthouse.testing's
 Platform: the host's tool gateway gives only an attached agent its tools, instructions and guard), its older actors
 adopted -- and its panel built from the DocWriter its submodule pins, pdf.js's viewer in it."""
 import base64
@@ -21,14 +21,14 @@ import urllib.parse
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Lighthouse's harness first: the galaxia_app imported after is the one Lighthouse's platform runs the app's process with
-from galaxia.testing import Platform, HomeBase  # noqa: E402
-import galaxia_app  # noqa: E402
-from galaxia_app import Invalid  # noqa: E402
-from galaxia_app.manifest import load  # noqa: E402
-from galaxia_app.testing import FakeGalaxia  # noqa: E402
+# Lighthouse's harness first: the lighthouse_app imported after is the one Lighthouse's platform runs the app's process with
+from lighthouse.testing import Platform, HomeBase  # noqa: E402
+import lighthouse_app  # noqa: E402
+from lighthouse_app import Invalid  # noqa: E402
+from lighthouse_app.manifest import load  # noqa: E402
+from lighthouse_app.testing import FakeLighthouse  # noqa: E402
 
-from galaxia_docwriter import backend, core  # noqa: E402
+from lighthouse_docwriter import backend, core  # noqa: E402
 
 PANEL = os.path.join(APP, "panel")
 
@@ -236,7 +236,7 @@ class DocWritersTest(Kept):
         with self.assertRaises(core.DocWriterError):
             self.dws.join_doc(self.key, "p1", "draft.md")     # it joins again first
 
-    def test_a_previewed_file_is_named_for_galaxia_to_serve_and_watched(self):
+    def test_a_previewed_file_is_named_for_lighthouse_to_serve_and_watched(self):
         self.dws.join_page(self.key, "p1")
         pdf = self.write("paper.pdf", "%PDF-1.4\n")
         self.assertEqual(self.dws.preview(self.key, "paper.pdf"), (pdf, "application/pdf"))   # its path, not its bytes
@@ -282,12 +282,12 @@ class Faked(Folder):
         self.data = os.path.join(self.home, "apps", "docwriter", "data")
         os.makedirs(self.data)
 
-    def fake(self) -> FakeGalaxia:
+    def fake(self) -> FakeLighthouse:
         kept = {}
-        f = FakeGalaxia(lambda galaxia: kept.update(writers=backend.setup(galaxia)), folder=APP, data=self.data,
+        f = FakeLighthouse(lambda lighthouse: kept.update(writers=backend.setup(lighthouse)), folder=APP, data=self.data,
                         home=self.home)
         self.addCleanup(f.close)
-        self.addCleanup(kept["writers"].close)                # as its program does after galaxia.run()
+        self.addCleanup(kept["writers"].close)                # as its program does after lighthouse.run()
         return f
 
     @staticmethod
@@ -391,7 +391,7 @@ class BackendTest(Faked):
 
 
 class Hosted(HomeBase):
-    """DocWriter as a real platform runs it (galaxia.testing): its own process, on a home of the test's
+    """DocWriter as a real platform runs it (lighthouse.testing): its own process, on a home of the test's
     (group `g`, agents c1 and c2), a folder to write in."""
 
     def setUp(self):
@@ -424,7 +424,7 @@ class AppTest(Hosted):
         d = self.platform()
         m = load(APP)                                                         # its manifest, as the platform reads it
         self.assertEqual((m.instances, m.access, m.agent.offered, list(m.backend.command)),
-                         ("many", "task", True, ["python", "-m", "galaxia_docwriter.backend"]))
+                         ("many", "task", True, ["python", "-m", "lighthouse_docwriter.backend"]))
         self.assertEqual({t.name for t in m.tools}, {"edit_doc", "read_doc", "write_doc", "comment_doc",
                                                      "reply_to_comment", "list_threads"})
         self.assertTrue(all(t.handled_by == "panel" for t in m.tools))
@@ -474,7 +474,7 @@ class AppTest(Hosted):
             """What the apps say to agent `channel` about to change `path` with its own edit tools (POST
             /api/apps/guard), asked with a run token of its own, minted in the test's home, as a run's edit guard
             sends one: since Lighthouse's step 32.3a a call made as an agent with none is refused."""
-            from galaxia.agents.execution.runtime import run_tokens
+            from lighthouse.agents.execution.runtime import run_tokens
             query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
             token = run_tokens.mint(channel, home=d.home)
             status, got, _ = d.ask("POST", f"/api/apps/guard?{query}", {"path": path},
@@ -518,7 +518,7 @@ class ServedTest(Hosted):
         port = int(d.origin("docwriter").rsplit(":", 1)[1])
         status, page, _ = d.ask("GET", "/", port=port)
         self.assertEqual(status, 200)
-        self.assertIn(b"/_galaxia/galaxia.js", page)                                # the panel kit, from Lighthouse
+        self.assertIn(b"/_lighthouse/lighthouse.js", page)                                # the panel kit, from Lighthouse
         status, cfg = self.ask(d, inst, "GET", "dw")                                 # its instance in the path
         self.assertEqual((status, cfg["root"]), (200, self.root))
         status, _, _ = d.ask("GET", f"/api/dw?gatherer=g&instance={inst.id}", port=port)   # or the query
@@ -569,10 +569,10 @@ class PanelTest(unittest.TestCase):
             with open(os.path.join(PANEL, page), encoding="utf-8") as fh:
                 loaded = self.ATTR.findall(fh.read())
             if page == "index.html":
-                self.assertIn("/_galaxia/galaxia.js", loaded)              # the panel kit, from Lighthouse
+                self.assertIn("/_lighthouse/lighthouse.js", loaded)              # the panel kit, from Lighthouse
             for ref in loaded:
                 self.assertFalse(ref.startswith("/_ag/"), f"{page}: {ref}")   # the old paths: none
-                if ref.startswith("/_galaxia/"):
+                if ref.startswith("/_lighthouse/"):
                     continue
                 self.assertTrue(os.path.isfile(os.path.join(PANEL, ref.lstrip("/"))), f"{page}: {ref}")
         self.assertTrue(os.path.isfile(os.path.join(PANEL, "pdfjs", "web", "viewer.html")))
@@ -582,9 +582,9 @@ class PanelTest(unittest.TestCase):
         for gone in ("/_ag/lib/pdfjs/", "/docwriter/w/"):
             self.assertNotIn(gone, scripts)
 
-    def test_it_talks_to_galaxia_by_its_panel_kit_alone(self):
+    def test_it_talks_to_lighthouse_by_its_panel_kit_alone(self):
         scripts = self.scripts()
-        self.assertIn("Galaxia.connect", scripts)
+        self.assertIn("Lighthouse.connect", scripts)
         for old in ("AgApp", "/_ag/app.js"):                            # the old kit, gone from it
             self.assertNotIn(old, scripts)
         with open(os.path.join(PANEL, "index.html"), encoding="utf-8") as fh:
@@ -624,17 +624,17 @@ class PanelTest(unittest.TestCase):
 
 
 class IsolationTest(unittest.TestCase):
-    """Its backend imports nothing of Lighthouse but galaxia_app: the modules its process imports, by name."""
+    """Its backend imports nothing of Lighthouse but lighthouse_app: the modules its process imports, by name."""
 
-    def test_only_galaxia_app(self):
-        library = os.path.dirname(os.path.dirname(os.path.abspath(galaxia_app.__file__)))   # (as the platform runs it)
+    def test_only_lighthouse_app(self):
+        library = os.path.dirname(os.path.dirname(os.path.abspath(lighthouse_app.__file__)))   # (as the platform runs it)
         said = subprocess.run(
-            [sys.executable, "-c", "import sys; sys.path.insert(0, '.'); import galaxia_docwriter.backend; "
+            [sys.executable, "-c", "import sys; sys.path.insert(0, '.'); import lighthouse_docwriter.backend; "
              "print('\\n'.join(sorted(m for m in sys.modules if m.split('.')[0] in "
-             "('application_layer', 'galaxia', 'galaxia_app'))))"],
+             "('application_layer', 'lighthouse', 'lighthouse_app'))))"],
             cwd=APP, capture_output=True, text=True, check=True, env={**os.environ, "PYTHONPATH": library})
         tops = {m.split(".")[0] for m in said.stdout.split()}
-        self.assertEqual(tops, {"galaxia_app"})
+        self.assertEqual(tops, {"lighthouse_app"})
 
 
 class SyncTeXTest(unittest.TestCase):
@@ -661,8 +661,8 @@ class SyncTeXTest(unittest.TestCase):
 
 
 class PagePathsTest(unittest.TestCase):
-    """The page's requests of DocWriter's own routes (the backend's api/<route...>) go through dwApi (src/src/galaxia.ts):
-    the kit drops one leading "api/" of a path galaxia.request is given, so a bare 'api/tabs' reaches the backend as
+    """The page's requests of DocWriter's own routes (the backend's api/<route...>) go through dwApi (src/src/lighthouse.ts):
+    the kit drops one leading "api/" of a path lighthouse.request is given, so a bare 'api/tabs' reaches the backend as
     'tabs', which no route answers (404 "not found": every agent run and every document tool failed on it)."""
 
     def test_no_request_names_an_api_route_bare(self):
@@ -675,7 +675,7 @@ class PagePathsTest(unittest.TestCase):
         self.assertEqual(bare, [])
 
     def test_dwapi_names_the_route_as_the_backend_has_it(self):
-        with open(os.path.join(APP, "src", "src", "galaxia.ts"), encoding="utf-8") as f:
+        with open(os.path.join(APP, "src", "src", "lighthouse.ts"), encoding="utf-8") as f:
             self.assertIn("'api/api/' + route", f.read())
         # what the kit then asks: one "api/" dropped, /api/<rest> on the app's origin -> the backend's api/<route...>
         self.assertEqual(re.sub(r"^api/", "", "api/api/tabs"), "api/tabs")

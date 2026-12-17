@@ -1,16 +1,16 @@
 // What concerns this page, from the app's backend (core.py's `_Page`): its documents' changes (`doc`, each with its
 // tab), the live notices (`live`: a built preview changed) -- the backend's messages to its panels (panels.tell, which
-// the panel kit's ui.onMessage gives: galaxia.ts), each addressed to one page (`to`: this page's `conn`), the others'
+// the panel kit's ui.onMessage gives: lighthouse.ts), each addressed to one page (`to`: this page's `conn`), the others'
 // ignored. The page joins (page/join: its request names its panel, whose going lets it go), asks every ALIVE ms
 // whether it is still known there (page/alive) -- let go meanwhile (its backend started again), it joins again, its
 // documents with it (`down`, then `open`: yjs-doc.ts) -- and leaves as it goes (page/leave). Each its backend's
-// request through the panel kit (galaxia.request). The agent's tool calls come through the panel kit too (tools.ts).
+// request through the panel kit (lighthouse.request). The agent's tool calls come through the panel kit too (tools.ts).
 //
 // DocWriter's own page asks for the live notices with `new EventSource('/api/live')` (in its page, its preview
 // button, its preview page): those get a stand-in fed from this bus (`installLive`) -- the preview page, in a frame
 // of this one or a window it opened, from this page's.
 import { base } from './base';
-import { galaxia, onMessage } from './galaxia';
+import { lighthouse, onMessage } from './lighthouse';
 
 type Handler = (value: any) => void;
 export interface Bus {
@@ -27,7 +27,7 @@ export function makeBus(): Bus {
 	const handlers = new Map<string, Set<Handler>>();
 	let open = false;
 	const emit = (name: string, v: unknown) => { for (const h of [...(handlers.get(name) ?? [])]) h(v); };
-	const say = (what: string) => galaxia().request(`page/${what}`, { conn }, { keepalive: what === 'leave' });
+	const say = (what: string) => lighthouse().request(`page/${what}`, { conn }, { keepalive: what === 'leave' });
 	const join = async () => {
 		try {
 			await say('join');

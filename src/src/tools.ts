@@ -8,7 +8,7 @@ import { DOC_TOOLS } from '$lib/server/mcp-doc-tools';
 import { getYDocForTab, whenYDocReadyForTab, waitForTabSync, saveTab } from './yjs-doc';
 import { noteTabs } from './state';
 import type { Bus } from './bus';
-import { galaxia, dwApi } from './galaxia';
+import { lighthouse, dwApi } from './lighthouse';
 
 (globalThis as any).__docwriterWsServer = {
 	hocuspocus: {
@@ -30,7 +30,7 @@ async function run(name: string, args: Record<string, unknown>) {
 	const tool = (DOC_TOOLS as readonly any[]).find((t) => t.name === name);
 	if (!tool) return { content: [{ type: 'text', text: `No tool ${name}.` }], isError: true };
 	try {
-		noteTabs(await galaxia().request(dwApi('tabs')));
+		noteTabs(await lighthouse().request(dwApi('tabs')));
 		return await tool.handler(args);
 	} catch (e) {
 		return { content: [{ type: 'text', text: `${name} failed: ${(e as Error)?.message ?? e}` }], isError: true };
@@ -42,7 +42,7 @@ async function run(name: string, args: Record<string, unknown>) {
 export function serveTools(_bus: Bus): void {
 	let chain: Promise<unknown> = Promise.resolve();
 	for (const t of DOC_TOOLS as readonly any[]) {
-		galaxia().tools.handle(t.name, (args) => {
+		lighthouse().tools.handle(t.name, (args) => {
 			const done = chain.then(() => run(t.name, args ?? {}));
 			chain = done.catch(() => {});
 			return done;

@@ -6,7 +6,7 @@
 // thinking, tool calls and results, a question it asks -- until the turn is over (actor.ts: agents.states' status
 // of it). The hooks DocWriter runs on its agent's turns run here too: PostToolUse after each matching call's result,
 // Stop at the turn's end (its backend's api/hooks/run). Each request of its backend through the panel kit
-// (galaxia.request).
+// (lighthouse.request).
 //
 // Not as upstream: no retry round (a feedback turn that proposed nothing is not run again), no images (the message
 // is typed), no cost; a plan-first turn ends with the actor's plan in words, shown as DocWriter's plan card.
@@ -21,7 +21,7 @@ import { isBinaryTabPath } from './server/document-files';
 import { getYDocForTab, whenYDocReadyForTab } from './yjs-doc';
 import { config, meta, tabs, noteTabs } from './state';
 import { current, onActor } from './actor';
-import { galaxia, agent, dwApi } from './galaxia';
+import { lighthouse, agent, dwApi } from './lighthouse';
 
 const PROMPT_DIFF_CAP_CHARS = 8_000;
 const QUIET_MS = 20_000;            // a turn whose actor has been idle this long, with nothing new, is over
@@ -30,13 +30,13 @@ const SILENT_MS = 20_000;           // no word of the message in the gatherer th
 const DOC_TOOLS = /(?:^|__|\.|docwriter_)(edit_doc|read_doc|write_doc|comment_doc|reply_to_comment|list_threads)$/;
 
 /** Its backend's answer to GET DocWriter's own route `route` (the backend's api/<route>: dwApi). */
-const ask = (route: string): Promise<any> => galaxia().request(dwApi(route));
+const ask = (route: string): Promise<any> => lighthouse().request(dwApi(route));
 
 async function kvGet(names: string[]): Promise<Record<string, string | null>> {
-	return galaxia().request('kv', undefined, { query: { names: JSON.stringify(names) } });
+	return lighthouse().request('kv', undefined, { query: { names: JSON.stringify(names) } });
 }
 async function kvSet(values: Record<string, string>): Promise<void> {
-	await galaxia().request('kv', { set: values }).catch((e) => console.error('DocWriter: not kept:', e));
+	await lighthouse().request('kv', { set: values }).catch((e) => console.error('DocWriter: not kept:', e));
 }
 
 // ---- The per-turn prompt: upstream's, from this page's documents --------------------------------------------------
@@ -244,7 +244,7 @@ function fileOf(input: unknown): string | undefined {
 const channel = (): string => current()?.channel ?? agent() ?? config.channel;
 
 async function newestRow(): Promise<number> {
-	const t = await galaxia().agents.transcript(agent()).catch(() => null);
+	const t = await lighthouse().agents.transcript(agent()).catch(() => null);
 	return Math.max(0, ...((t?.items ?? []) as Item[]).map((i) => i.row_id ?? 0));
 }
 
@@ -262,7 +262,7 @@ async function runHooks(emit: Emit, event: string, tool?: string, file?: string)
 		}
 		emit('hook_run', { hookId: h.id, event, command: h.command, status: 'running' });
 		try {
-			const got = await galaxia().request(dwApi('hooks/run'), { id: h.id, file });
+			const got = await lighthouse().request(dwApi('hooks/run'), { id: h.id, file });
 			emit('hook_run', { ...(got.entry ?? {}), hookId: h.id, event, command: h.command,
 				status: got.entry?.status ?? 'failed', ...(got.entry ? {} : { stderr: got.error ?? 'no result' }) });
 		} catch (e) {
@@ -287,7 +287,7 @@ async function follow(after: number, emit: Emit, signal: AbortSignal, planMode: 
 			if (a && (a.status === 'running' || a.status === 'asking')) seenRunning = true;
 			let items: Item[] = [];
 			try {
-				items = (await galaxia().agents.transcript(agent(), { after: cursor })).items ?? [];
+				items = (await lighthouse().agents.transcript(agent(), { after: cursor })).items ?? [];
 			} catch { continue; }
 			let endsWithReply = false;
 			for (const item of items) {
@@ -344,7 +344,7 @@ async function follow(after: number, emit: Emit, signal: AbortSignal, planMode: 
 
 /** The actor's turn stopped (Esc in its terminal), as Chat's own Esc does. */
 async function interrupt(): Promise<void> {
-	await galaxia().agents.interrupt(agent()).catch(() => {});
+	await lighthouse().agents.interrupt(agent()).catch(() => {});
 }
 
 // ---- The route ------------------------------------------------------------------------------------------------
@@ -386,7 +386,7 @@ export async function render(body: any, signal: AbortSignal | null | undefined):
 					: userMessage
 						? { kind: 'request', fields: { document, words: userMessage } }
 						: { kind: 'wakeup', fields: { document } };
-				await galaxia().agents.send(agent(), prompt + (body.planMode ? PLAN_MODE : ''), said);
+				await lighthouse().agents.send(agent(), prompt + (body.planMode ? PLAN_MODE : ''), said);
 				await kvSet(snapshots);
 				emit('session', { sessionId: channel() });
 				await follow(after, emit, aborted.signal, !!body.planMode);
@@ -424,7 +424,7 @@ export async function answerQuestion(body: { id?: string; answers?: Record<strin
 		return options.length === labels.length ? { options, text: null } : { options: [], text: said };
 	});
 	try {
-		await galaxia().agents.answer(agent(), ask.call, { answers });
+		await lighthouse().agents.answer(agent(), ask.call, { answers });
 		return new Response(JSON.stringify({ ok: true }), { status: 200 });
 	} catch (e) {
 		return new Response(JSON.stringify({ error: (e as Error)?.message ?? String(e) }), { status: 409 });

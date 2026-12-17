@@ -1,7 +1,7 @@
-// The actor DocWriter's agent is (its first attached agent: galaxia.ts), as Lighthouse's panel kit tells this page: its
+// The actor DocWriter's agent is (its first attached agent: lighthouse.ts), as Lighthouse's panel kit tells this page: its
 // status, whether its turn is over, what it asks -- the agents.states stream's, told again on each change -- and the
 // platform's theme, light or dark.
-import { agent, agentState, onAgents, theme, onTheme as onThemeChange, type AgentState } from './galaxia';
+import { agent, agentState, onAgents, theme, onTheme as onThemeChange, type AgentState } from './lighthouse';
 
 export type Actor = AgentState;
 
